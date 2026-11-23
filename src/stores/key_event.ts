@@ -250,7 +250,7 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
             mouse.x = event.x;
             mouse.y = event.y;
             // check dragging
-            if (mouse.dragStart && !mouse.dragging) {
+            if (state.showMouseEvents && mouse.dragStart && !mouse.dragging) {
                 const dx = mouse.x - mouse.dragStart.x;
                 const dy = mouse.y - mouse.dragStart.y;
                 const dragDistance = Math.hypot(dx, dy);
@@ -341,6 +341,7 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
             const previous_raw_key = state.mouse.wheel > 0 ? RawKey.ScrollUp : RawKey.ScrollDown;
 
             if (
+                state.showMouseEvents &&
                 state.mouse.wheel !== 0 &&
                 state.mouse.wheel !== wheel &&
                 state.pressedKeys.includes(previous_raw_key)
@@ -355,7 +356,7 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
                 lastScrollAt: Date.now()
             };
             // simulate mouse wheel as key press
-            if (!get().pressedKeys.includes(raw_key)) {
+            if (state.showMouseEvents && !get().pressedKeys.includes(raw_key)) {
                 state.onKeyPress({ type: "KeyEvent", name: raw_key, pressed: true });
             }
 

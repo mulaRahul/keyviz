@@ -8,7 +8,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { useTranslation, Trans } from 'react-i18next'
 
-export const VERSION = "2.1.1"
+export const VERSION = "2.1.2"
 
 export const AboutPage = () => {
     const { t } = useTranslation()

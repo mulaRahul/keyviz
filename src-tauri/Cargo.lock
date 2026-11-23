@@ -2115,7 +2115,7 @@ dependencies = [
 
 [[package]]
 name = "keyviz"
-version = "0.1.0"
+version = "2.1.2"
 dependencies = [
  "cocoa 0.25.0",
  "objc",
