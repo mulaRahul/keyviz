@@ -62,6 +62,7 @@ export const GeneralSettings = () => {
                     <SelectContent>
                         <SelectGroup>
                             <SelectItem value="en-US">{'English'}</SelectItem>
+                            <SelectItem value="zh-TW">{'繁體中文'}</SelectItem>
                             <SelectItem value="zh-CN">{'中文'}</SelectItem>
                             <SelectItem value="fr-FR">{'Français'}</SelectItem>
                             <SelectItem value="es-ES">{'Español'}</SelectItem>
