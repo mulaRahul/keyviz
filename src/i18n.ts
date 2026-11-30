@@ -4,10 +4,11 @@ import { locale } from '@tauri-apps/plugin-os';
 import { load } from '@tauri-apps/plugin-store';
 import enUSTranslation from './locales/en-US/translation.json';
 import zhCNTranslation from './locales/zh-CN/translation.json';
+import zhTWTranslation from './locales/zh-TW/translation.json';
 import frFRTranslation from './locales/fr-FR/translation.json';
 import esESTranslation from './locales/es-ES/translation.json';
 
-const supportedLanguages = ['en-US', 'zh-CN', 'fr-FR', 'es-ES'];
+const supportedLanguages = ['en-US', 'zh-CN', 'zh-TW', 'fr-FR', 'es-ES'];
 
 const matchSupportedLanguage = (language: string | null | undefined) => {
   if (!language) {
@@ -38,6 +39,7 @@ await i18next
     resources: {
       'en-US': { translation: enUSTranslation },
       'zh-CN': { translation: zhCNTranslation },
+      'zh-TW': { translation: zhTWTranslation },
       'fr-FR': { translation: frFRTranslation },
       'es-ES': { translation: esESTranslation },
     },
