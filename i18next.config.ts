@@ -3,7 +3,8 @@ export default {
     "en-US",
     "zh-CN",
     "fr-FR",
-    "es-ES"
+    "es-ES",
+    "pt-BR"
   ],
   extract: {
     input: "src/**/*.{js,jsx,mjs,ts,tsx}",
