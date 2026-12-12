@@ -2,7 +2,7 @@ use serde::Deserialize;
 use tauri::{image::Image, include_image, menu::MenuItem, Emitter, Wry};
 use tauri_plugin_store::StoreExt;
 
-pub const SUPPORTED_LOCALES: [&str; 5] = ["en-US", "zh-CN", "zh-TW", "fr-FR", "es-ES"];
+pub const SUPPORTED_LOCALES: [&str; 6] = ["en-US", "zh-CN", "zh-TW", "fr-FR", "es-ES", "pt-BR"];
 
 #[derive(Clone)]
 pub struct TrayMenuItems {
@@ -174,6 +174,12 @@ pub fn tray_labels(locale: &str) -> TrayLabels {
             stop: "Detener",
             settings: "Configuración",
             quit: "Salir",
+        },
+        "pt-BR" => TrayLabels {
+            start: "Iniciar",
+            stop: "Parar",
+            settings: "Configurações",
+            quit: "Sair",
         },
         _ => TrayLabels {
             start: "Start",

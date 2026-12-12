@@ -7,8 +7,9 @@ import zhCNTranslation from './locales/zh-CN/translation.json';
 import zhTWTranslation from './locales/zh-TW/translation.json';
 import frFRTranslation from './locales/fr-FR/translation.json';
 import esESTranslation from './locales/es-ES/translation.json';
+import ptBRTranslation from './locales/pt-BR/translation.json';
 
-const supportedLanguages = ['en-US', 'zh-CN', 'zh-TW', 'fr-FR', 'es-ES'];
+const supportedLanguages = ['en-US', 'zh-CN', 'zh-TW', 'fr-FR', 'es-ES', 'pt-BR'];
 
 const matchSupportedLanguage = (language: string | null | undefined) => {
   if (!language) {
@@ -42,6 +43,7 @@ await i18next
       'zh-TW': { translation: zhTWTranslation },
       'fr-FR': { translation: frFRTranslation },
       'es-ES': { translation: esESTranslation },
+      'pt-BR': { translation: ptBRTranslation },
     },
   });
 
