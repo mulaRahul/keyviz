@@ -7,6 +7,11 @@ import { createSyncedStore } from "./sync";
 
 export const KEY_EVENT_STORE = "key_event_store";
 const SCROLL_LINGER_MS = 300;
+// A key that stays "pressed" this long lost its KeyRelease on the way in (#516): the low-level hook is inactive on the
+// secure desktop (UAC prompt, lock screen), Alt+Tab into an elevated window drops the release, and LowLevelHooksTimeout
+// can drop a callback. Auto-repeat never reaches the store (event.rs ignores a key that is already pressed), so a key
+// really held longer than this is released too: 60s is far beyond any shortcut a viewer needs to read.
+const STUCK_KEY_MS = 60_000;
 
 interface KeyGroup {
     keys: KeyEvent[];
@@ -17,6 +22,8 @@ interface KeyGroup {
 export interface KeyEventState {
     // ───────────── physical state ─────────────
     pressedKeys: string[];
+    /** when each key in `pressedKeys` was last pressed, to reap keys whose release was lost (#516) */
+    pressedKeysAt: Record<string, number>;
     pressedMouseButton: MouseButton | null;
     mouse: {
         x: number;
@@ -68,6 +75,7 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
     KEY_EVENT_STORE,
     (set, get) => ({
         pressedKeys: <string[]>[],
+        pressedKeysAt: {},
         pressedMouseButton: null,
         mouse: { x: 0, y: 0, wheel: 0, dragging: false },
         groups: <KeyGroup[]>[],
@@ -146,10 +154,11 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
             // 0. track physical state
             const pressedKeys = [...state.pressedKeys];
             pressedKeys.push(event.name);
+            const pressedKeysAt = { ...state.pressedKeysAt, [event.name]: Date.now() };
 
             // 1. filter event
             if (state.filter !== "none" && state.ignoreEvent(pressedKeys)) {
-                set({ pressedKeys });
+                set({ pressedKeys, pressedKeysAt });
                 return;
             }
 
@@ -220,7 +229,7 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
                 groups = groups.slice(groups.length - state.maxHistory);
             }
 
-            set({ pressedKeys, groups });
+            set({ pressedKeys, pressedKeysAt, groups });
         },
         ignoreEvent(pressedKeys) {
             const state = get();
@@ -236,6 +245,8 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
             const state = get();
             // track physical state
             const pressedKeys = state.pressedKeys.filter(keyName => keyName !== event.name);
+            const pressedKeysAt = { ...state.pressedKeysAt };
+            delete pressedKeysAt[event.name];
 
             // update last pressed time
             const groups = [...state.groups];
@@ -244,9 +255,9 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
             const kIndex = last >= 0 ? groups[last].keys.findIndex(key => key.name === event.name) : undefined;
             if (kIndex !== undefined && kIndex >= 0) {
                 groups[last].keys[kIndex].lastPressedAt = Date.now();
-                set({ pressedKeys, groups });
+                set({ pressedKeys, pressedKeysAt, groups });
             } else {
-                set({ pressedKeys });
+                set({ pressedKeys, pressedKeysAt });
             }
         },
         onMouseMove(event: MouseMoveEvent) {
@@ -384,9 +395,19 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
             set({ mouse });
         },
         tick() {
-            // todo: remove pressed keys with unsually long linger duration
-            const state = get();
             const now = Date.now();
+
+            // reap keys whose release was lost (#516). Before the settingsOpen early return, so a stuck key also recovers
+            // while the settings window is open. Going through onKeyRelease() keeps one code path and refreshes
+            // lastPressedAt, so the keycap fades out after the normal linger instead of blinking away.
+            for (const name of get().pressedKeys) {
+                const pressedAt = get().pressedKeysAt[name];
+                if (pressedAt !== undefined && now - pressedAt > STUCK_KEY_MS) {
+                    get().onKeyRelease({ type: "KeyEvent", name, pressed: false });
+                }
+            }
+
+            const state = get();
             let notify = false;
 
             const groups = <KeyGroup[]>[];
@@ -433,7 +454,7 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
         name: KEY_EVENT_STORE,
         storage: createJSONStorage(() => tauriStorage),
         partialize: (state) => {
-            const { pressedKeys, pressedMouseButton, mouse, groups, settingsOpen, ...persistedState } = state;
+            const { pressedKeys, pressedKeysAt, pressedMouseButton, mouse, groups, settingsOpen, ...persistedState } = state;
             return persistedState;
         },
     }),
