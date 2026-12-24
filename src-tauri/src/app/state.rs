@@ -2,7 +2,7 @@ use serde::Deserialize;
 use tauri::{image::Image, include_image, menu::MenuItem, Emitter, Wry};
 use tauri_plugin_store::StoreExt;
 
-pub const SUPPORTED_LOCALES: [&str; 5] = ["en-US", "zh-CN", "zh-TW", "fr-FR", "es-ES"];
+pub const SUPPORTED_LOCALES: [&str; 6] = ["en-US", "zh-CN", "zh-TW", "fr-FR", "es-ES", "hi-IN"];
 
 #[derive(Clone)]
 pub struct TrayMenuItems {
@@ -175,6 +175,12 @@ pub fn tray_labels(locale: &str) -> TrayLabels {
             settings: "Configuración",
             quit: "Salir",
         },
+        "hi-IN" => TrayLabels {
+            start: "शुरू करें",
+            stop: "रोकें",
+            settings: "सेटिंग्स",
+            quit: "बाहर निकलें",
+        },
         _ => TrayLabels {
             start: "Start",
             stop: "Stop",
@@ -201,4 +207,15 @@ struct KeyEventState {
     // pub linger_duration_ms: u32,
     // pub show_mouse_events: bool,
     pub toggle_shortcut: Vec<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hindi_is_supported_with_its_own_tray_labels() {
+        assert!(SUPPORTED_LOCALES.contains(&"hi-IN"));
+        assert_ne!(tray_labels("hi-IN").quit, tray_labels("en-US").quit);
+    }
 }
